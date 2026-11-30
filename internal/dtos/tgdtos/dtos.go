@@ -43,13 +43,15 @@ func (Topic) TGType() TGType {
 }
 
 type Message struct {
-	PeerID   int64  `json:"peer_id,string"`
-	ID       int    `json:"id"`
-	Date     int64  `json:"date"`
-	AuthorID int64  `json:"author_id,string,omitempty"`
-	Text     string `json:"text,omitempty"`
-	ReplyTo  int    `json:"reply_to,omitempty"`
-	TopicID  int    `json:"topic_id,omitempty"`
+	Media     *Media `json:"media,omitempty"`
+	GroupedID int64  `json:"grouped_id,string,omitempty"`
+	PeerID    int64  `json:"peer_id,string"`
+	ID        int    `json:"id"`
+	Date      int64  `json:"date"`
+	AuthorID  int64  `json:"author_id,string,omitempty"`
+	Text      string `json:"text,omitempty"`
+	ReplyTo   int    `json:"reply_to,omitempty"`
+	TopicID   int    `json:"topic_id,omitempty"`
 }
 
 func (Message) TGType() TGType {
