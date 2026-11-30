@@ -26,14 +26,14 @@ func renderHistoryProgress(
 	if amount >= 0 {
 		text = append(
 			text,
-			styling.Plain("\n\nRead "),
+			styling.Plain("\n\nRead: "),
 			styling.Code(formatHistoryCount(amount)),
 			styling.Plain(" msgs"),
 		)
 	}
 
 	if stopped != "" {
-		text = append(text, styling.Plain("\nStopped: "), styling.Code(stopped))
+		text = append(text, styling.Plain("\n\nStopped: "), styling.Code(stopped))
 	}
 
 	builder := entity.Builder{}
@@ -58,8 +58,9 @@ func (c *Context) startHistoryProgress(names []string, options historyOptions) (
 
 	span := formatHistoryDuration(c.StartedAt.Sub(options.cutoff))
 	header := []styling.StyledTextOption{
-		styling.Plain("Loading history for "), styling.Italic(strings.Join(unique, ", ")),
-		styling.Plain(fmt.Sprintf(" with %s amount and %s limit", formatHistoryCount(options.count), span)),
+		styling.Italic(strings.Join(unique, ", ")),
+		styling.Plain("\n\nLoading history.\n\n"),
+		styling.Plain(fmt.Sprintf("Messages limit: %s, time limit: %s", formatHistoryCount(options.count), span)),
 	}
 
 	text, entities, err := renderHistoryProgress(header, -1, "")

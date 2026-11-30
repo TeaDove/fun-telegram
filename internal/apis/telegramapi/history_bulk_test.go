@@ -45,7 +45,7 @@ func TestDumpMultipleChats(t *testing.T) {
 			}}, nil
 		case *tg.MessagesSendMessageRequest:
 			require.IsType(t, &tg.InputPeerSelf{}, request.Peer)
-			require.Equal(t, "Loading history for First test chat, Second test chat with 2 amount and 2M limit",
+			require.Equal(t, "First test chat, Second test chat\n\nLoading history.\n\nMessages limit: 2, time limit: 2M",
 				request.Message)
 
 			progressMessages++
@@ -63,7 +63,7 @@ func TestDumpMultipleChats(t *testing.T) {
 					FromID: &tg.PeerUser{UserID: self.ID}, Message: "Test message"},
 			}}, nil
 		case *tg.MessagesEditMessageRequest:
-			require.Contains(t, request.Message, "\n\nRead 2 msgs\nStopped: message limit")
+			require.Contains(t, request.Message, "\n\nRead: 2 msgs\n\nStopped: message limit")
 			require.NotContains(t, request.Message, "range=")
 
 			progressEdits++

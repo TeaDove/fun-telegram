@@ -23,14 +23,16 @@ func TestHistoryProgressFormatting(t *testing.T) {
 	mock := tgmock.NewRequire(t)
 	mock.ExpectFunc(func(body bin.Encoder) {
 		request := body.(*tg.MessagesSendMessageRequest)
-		require.Equal(t, "Loading history for "+name+" with 500k amount and 24.3M limit", request.Message)
+		require.Equal(t, name+"\n\nLoading history.\n\nMessages limit: 500k, time limit: 24.3M", request.Message)
 		requireHistoryProgressEntities(t, request.Message, request.Entities, name, nil)
 	}).ThenResult(&tg.UpdateShortSentMessage{ID: 7})
 	mock.ExpectFunc(func(body bin.Encoder) {
 		request := body.(*tg.MessagesEditMessageRequest)
 		require.Equal(t, 7, request.ID)
-		require.Equal(t,
-			"Loading history for "+name+" with 500k amount and 24.3M limit\n\nRead 12.3k msgs\nStopped: end of history",
+		require.Equal(
+			t,
+			name+"\n\nLoading history.\n\nMessages limit: 500k, time limit: 24.3M"+
+				"\n\nRead: 12.3k msgs\n\nStopped: end of history",
 			request.Message,
 		)
 		requireHistoryProgressEntities(t, request.Message, request.Entities, name, []string{"12.3k", "end of history"})
@@ -84,7 +86,7 @@ func TestHistoryProgressReadCounter(t *testing.T) {
 	header := []styling.StyledTextOption{styling.Plain("Loading history")}
 	text, entities, err := renderHistoryProgress(header, 500, "")
 	require.NoError(t, err)
-	require.Equal(t, "Loading history\n\nRead 500 msgs", text)
+	require.Equal(t, "Loading history\n\nRead: 500 msgs", text)
 	requireHistoryProgressEntities(t, text, entities, "", []string{"500"})
 }
 
@@ -96,7 +98,7 @@ func TestHistoryProgressRepliesInSourceChat(t *testing.T) {
 		request := body.(*tg.MessagesSendMessageRequest)
 		require.Equal(t, &tg.InputPeerChat{ChatID: 2}, request.Peer)
 		require.Equal(t, &tg.InputReplyToMessage{ReplyToMsgID: 4}, request.ReplyTo)
-		require.Equal(t, "Loading history for A with 10k amount and 2M limit", request.Message)
+		require.Equal(t, "A\n\nLoading history.\n\nMessages limit: 10k, time limit: 2M", request.Message)
 		requireHistoryProgressEntities(t, request.Message, request.Entities, "A", nil)
 	}).ThenResult(&tg.UpdateShortSentMessage{ID: 7})
 

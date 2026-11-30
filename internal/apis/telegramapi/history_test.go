@@ -72,7 +72,7 @@ func testDumpHistoryCommand(t *testing.T, command string, saved bool) {
 		require.IsType(t, &tg.MessagesSendMessageRequest{}, body)
 		request := body.(*tg.MessagesSendMessageRequest)
 		require.IsType(t, &tg.InputPeerSelf{}, request.Peer)
-		require.Equal(t, "Loading history for Тестовый чат with 10k amount and 2M limit", request.Message)
+		require.Equal(t, "Тестовый чат\n\nLoading history.\n\nMessages limit: 10k, time limit: 2M", request.Message)
 		requireHistoryProgressEntities(t, request.Message, request.Entities, "Тестовый чат", nil)
 	}).ThenResult(&tg.UpdateShortSentMessage{ID: progressID})
 
@@ -118,8 +118,9 @@ func testDumpHistoryCommand(t *testing.T, command string, saved bool) {
 		request := body.(*tg.MessagesEditMessageRequest)
 		require.IsType(t, &tg.InputPeerSelf{}, request.Peer)
 		require.Equal(t, progressID, request.ID)
-		require.Equal(t,
-			"Loading history for Тестовый чат with 10k amount and 2M limit\n\nRead 2 msgs\nStopped: end of history",
+		require.Equal(
+			t,
+			"Тестовый чат\n\nLoading history.\n\nMessages limit: 10k, time limit: 2M\n\nRead: 2 msgs\n\nStopped: end of history",
 			request.Message,
 		)
 		requireHistoryProgressEntities(
