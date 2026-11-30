@@ -100,11 +100,16 @@ func testDumpHistoryCommand(t *testing.T, command string, saved bool) {
 		Messages: []tg.MessageClass{
 			&tg.Message{
 				ID: messageID, PeerID: sourcePeer, Date: int(date.Unix()), Message: "Строка\n<тест>",
-				FromID:  &tg.PeerUser{UserID: author.ID},
+				FromID: &tg.PeerUser{UserID: author.ID}, GroupedID: 1 << 60,
+				Media: &tg.MessageMediaDocument{Document: &tg.Document{
+					ID: 1 << 60, Size: 32, MimeType: "text/plain",
+					Attributes: []tg.DocumentAttributeClass{&tg.DocumentAttributeFilename{FileName: "sample.txt"}},
+				}},
 				ReplyTo: &tg.MessageReplyHeader{ReplyToMsgID: messageID - 1},
 			},
 			&tg.Message{
-				ID: messageID - 1, PeerID: sourcePeer, Date: int(date.Unix()), Message: "Earlier message",
+				ID: messageID - 1, PeerID: sourcePeer, Date: int(date.Unix()),
+				Media:  &tg.MessageMediaPhoto{Photo: &tg.PhotoEmpty{ID: 2}},
 				FromID: &tg.PeerUser{UserID: author.ID},
 			},
 		},
@@ -191,14 +196,16 @@ func requireHistoryArchive(t *testing.T, archive []byte, date time.Time, message
 	require.NoError(t, decoder.Decode(&message))
 	require.Equal(t, "MESSAGE", message.Type.String())
 	require.Equal(t, tgdtos.Message{
-		ID: messageID, PeerID: -2, Date: date.Unix(), AuthorID: 3, Text: "Строка\n<тест>", ReplyTo: messageID - 1,
+		ID: messageID, PeerID: -2, Date: date.Unix(), AuthorID: 3, Text: "Строка\n<тест>",
+		ReplyTo: messageID - 1, GroupedID: 1 << 60,
+		Media: &tgdtos.Media{Type: "document", ID: 1 << 60, Size: 32, MIMEType: "text/plain", FileName: "sample.txt"},
 	}, message.Payload)
 
 	var previous tgdtos.Record[tgdtos.Message]
 	require.NoError(t, decoder.Decode(&previous))
 	require.Equal(t, tgdtos.TGTypeMessage, previous.Type)
 	require.Equal(t, tgdtos.Message{
-		ID: messageID - 1, PeerID: -2, Date: date.Unix(), AuthorID: 3, Text: "Earlier message",
+		ID: messageID - 1, PeerID: -2, Date: date.Unix(), AuthorID: 3, Media: &tgdtos.Media{Type: "photo", ID: 2},
 	}, previous.Payload)
 	require.ErrorIs(t, decoder.Decode(&message), io.EOF)
 }

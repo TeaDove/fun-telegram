@@ -116,6 +116,7 @@ func decodeHistoryMessage(
 	record := tgdtos.Message{
 		ID: msg.ID, PeerID: int64(telegramPeerID(msg.PeerID)),
 		Date: int64(msg.Date), Text: msg.Message, AuthorID: author.ID,
+		Media: historyMedia(msg.Media), GroupedID: msg.GroupedID,
 	}
 	if forum {
 		record.TopicID = 1
