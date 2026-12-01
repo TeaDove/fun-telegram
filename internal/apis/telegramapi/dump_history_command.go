@@ -1,7 +1,7 @@
 package telegramapi
 
 import (
-	"compress/gzip"
+	"archive/zip"
 	"context"
 	"encoding/json"
 	"io"
@@ -17,7 +17,8 @@ import (
 	"github.com/rs/zerolog"
 )
 
-const historyDumpFilename = "history.jsonl.gz"
+const historyJSONLFilename = "history.jsonl"
+const historyDumpFilename = historyJSONLFilename + ".zip"
 
 type historyDump struct {
 	encoder        *json.Encoder
@@ -111,11 +112,16 @@ func (d *historyDump) appendChatTopics(ctx context.Context, api *tg.Client, chat
 }
 
 func (r *Presentation) writeHistoryDump(c *Context, request historyRequest, file io.Writer) (historySummary, error) {
-	compressed := gzip.NewWriter(file)
+	archive := zip.NewWriter(file)
 
-	dump, err := newHistoryDump(compressed, request.chats)
+	entry, err := archive.Create(historyJSONLFilename)
 	if err != nil {
-		return historySummary{}, errors.Join(err, compressed.Close())
+		return historySummary{}, errors.Wrap(err, "create history ZIP entry")
+	}
+
+	dump, err := newHistoryDump(entry, request.chats)
+	if err != nil {
+		return historySummary{}, errors.Join(err, errors.Wrap(archive.Close(), "finish history ZIP"))
 	}
 
 	summary, err := r.readHistory(c, request, dump.append)
@@ -123,7 +129,7 @@ func (r *Presentation) writeHistoryDump(c *Context, request historyRequest, file
 		err = dump.appendTopics(c.extCtx, r.telegramAPI, request.chats)
 	}
 
-	return summary, errors.Join(err, errors.Wrap(compressed.Close(), "finish compressed history"))
+	return summary, errors.Join(err, errors.Wrap(archive.Close(), "finish history ZIP"))
 }
 
 func (r *Presentation) dumpHistoryCommand(c *Context) error {
@@ -132,7 +138,7 @@ func (r *Presentation) dumpHistoryCommand(c *Context) error {
 		return err
 	}
 
-	file, err := os.CreateTemp("", "history-*.jsonl.gz")
+	file, err := os.CreateTemp("", "history-*.jsonl.zip")
 	if err != nil {
 		request.progress(c.extCtx, 0, "error")
 		return errors.Wrap(err, "create temporary history file")
@@ -169,7 +175,7 @@ func (r *Presentation) dumpHistoryCommand(c *Context) error {
 	}
 
 	caption := summary.styledCaption(request.chats)
-	document := message.File(attachment, caption...).MIME("application/gzip").Filename(historyDumpFilename)
+	document := message.File(attachment, caption...).MIME("application/zip").Filename(historyDumpFilename)
 	_, err = c.extCtx.Sender.Self().Media(c.extCtx, document)
 
 	return errors.Wrap(err, "send history file to Saved Messages")

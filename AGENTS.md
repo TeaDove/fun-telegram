@@ -6,7 +6,7 @@
   or the current chat.
 - Telegram commands and history collection live in internal/apis/telegramapi; export records live in
   internal/dtos/tgdtos; analytics and charts live in internal/services and internal/utils.
-- History dumps are gzip-compressed JSONL. Keep records compact and preserve chat and topic identity.
+- History dumps are ZIP archives containing JSONL. Keep records compact and preserve chat and topic identity.
 
 ## Agent workflow
 
