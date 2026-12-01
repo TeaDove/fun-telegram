@@ -33,10 +33,7 @@ func NewContainer(ctx context.Context, settings utils.Settings) (Container, erro
 		return Container{}, err
 	}
 
-	aiService, err := aiservice.New(supplier, settings.AI)
-	if err != nil {
-		return Container{}, err
-	}
+	aiService := aiservice.New(supplier)
 
 	telegramPresentation := telegramapi.MustNewTelegramPresentation(protoClient, analiticsService, aiService)
 

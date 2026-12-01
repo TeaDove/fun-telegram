@@ -6,7 +6,6 @@ import (
 	"context"
 	"strings"
 	"testing"
-	"time"
 	"unicode/utf16"
 
 	"github.com/TeaDove/fun-telegram/internal/dtos/llmdtos"
@@ -29,7 +28,9 @@ type testAISupplier struct {
 func (s *testAISupplier) Complete(_ context.Context, request llmdtos.Request) (llmdtos.Response, error) {
 	s.requests = append(s.requests, request)
 
-	return llmdtos.Response{Text: "Summary", Usage: llmdtos.Usage{InputTokens: 200, OutputTokens: 10}}, nil
+	return llmdtos.Response{
+		Model: "gpt-6.2-sol", Text: "Summary", Usage: llmdtos.Usage{InputTokens: 200, OutputTokens: 10},
+	}, nil
 }
 
 const aiTestHistory = "{\"text\":\"Ship Friday\"}\n"
@@ -62,8 +63,7 @@ func TestAICommandHistory(t *testing.T) {
 
 			command, replied, self := aiTestMessages(test.filename, test.reply, len(data), prompt)
 			model := new(testAISupplier)
-			ai, err := aiservice.New(model, aiservice.Config{Timeout: time.Minute})
-			require.NoError(t, err)
+			ai := aiservice.New(model)
 
 			sent, downloads := runTestAICommand(t, command, replied, self, data, ai)
 			if test.wantError != "" {
@@ -90,7 +90,7 @@ func TestAICommandHistory(t *testing.T) {
 			}
 
 			require.Contains(t, sent, "\"\"\"\nSummary\n\"\"\"\n\nin ")
-			require.Contains(t, sent, "210 tokens, 0.0000$")
+			require.Contains(t, sent, "210 tokens, 0.0005$\nModel: gpt-6.2-sol")
 		})
 	}
 }

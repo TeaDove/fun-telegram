@@ -14,8 +14,10 @@ import (
 	"github.com/gotd/td/tg"
 )
 
-const maxAIArchiveSize = 8 << 20
-const maxAIHistorySize = 16 << 20
+const (
+	maxAIArchiveSize = 8 << 20
+	maxAIHistorySize = 16 << 20
+)
 
 func aiHistoryDocument(media tg.MessageMediaClass) *tg.Document {
 	attached, ok := media.(*tg.MessageMediaDocument)

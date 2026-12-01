@@ -8,14 +8,11 @@ import (
 )
 
 func (c *Client) chat(ctx context.Context, request llmdtos.Request) (llmdtos.Response, error) {
-	body := map[string]any{"model": c.config.Model, "messages": request.Messages,
-		"max_tokens": c.config.MaxOutputTokens, "stream": false}
-	if c.config.Temperature != nil {
-		body["temperature"] = *c.config.Temperature
-	}
-
-	if c.config.ReasoningEffort != "" {
-		body["reasoning_effort"] = c.config.ReasoningEffort
+	body := map[string]any{
+		"model":      c.model,
+		"messages":   request.Messages,
+		"max_tokens": maxOutputTokens,
+		"stream":     false,
 	}
 
 	var response struct {
@@ -32,7 +29,7 @@ func (c *Client) chat(ctx context.Context, request llmdtos.Request) (llmdtos.Res
 		} `json:"usage"`
 	}
 
-	err := c.post(ctx, "chat/completions", body, &response)
+	err := c.post(ctx, body, &response)
 	if err != nil {
 		return llmdtos.Response{}, err
 	}
@@ -46,7 +43,7 @@ func (c *Client) chat(ctx context.Context, request llmdtos.Request) (llmdtos.Res
 		return llmdtos.Response{}, errors.New("LLM response incomplete")
 	}
 
-	return llmdtos.Response{Text: choice.Message.Content, Usage: llmdtos.Usage{
+	return llmdtos.Response{Model: c.model, Text: choice.Message.Content, Usage: llmdtos.Usage{
 		InputTokens: response.Usage.Input, OutputTokens: response.Usage.Output,
 		CachedInputTokens: response.Usage.Details.Cached,
 	}}, nil

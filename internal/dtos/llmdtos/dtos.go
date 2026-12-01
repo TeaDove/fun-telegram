@@ -20,6 +20,7 @@ func (u Usage) TotalTokens() int64 {
 }
 
 type Response struct {
+	Model string
 	Text  string
 	Usage Usage
 }

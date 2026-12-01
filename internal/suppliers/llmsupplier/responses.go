@@ -10,11 +10,9 @@ import (
 )
 
 func (c *Client) responses(ctx context.Context, request llmdtos.Request) (llmdtos.Response, error) {
-	body := map[string]any{"model": c.config.Model, "input": request.Messages,
-		"store": false, "max_output_tokens": c.config.MaxOutputTokens}
-	if c.config.ReasoningEffort != "" {
-		body["reasoning"] = map[string]string{"effort": c.config.ReasoningEffort}
-	}
+	body := map[string]any{"model": c.model, "input": request.Messages,
+		"store": false, "max_output_tokens": maxOutputTokens,
+		"reasoning": map[string]string{"effort": reasoningEffort}}
 
 	var response struct {
 		Status string            `json:"status"`
@@ -28,7 +26,7 @@ func (c *Client) responses(ctx context.Context, request llmdtos.Request) (llmdto
 		} `json:"usage"`
 	}
 
-	err := c.post(ctx, "responses", body, &response)
+	err := c.post(ctx, body, &response)
 	if err != nil {
 		return llmdtos.Response{}, err
 	}
@@ -42,7 +40,7 @@ func (c *Client) responses(ctx context.Context, request llmdtos.Request) (llmdto
 		return llmdtos.Response{}, err
 	}
 
-	return llmdtos.Response{Text: text, Usage: llmdtos.Usage{
+	return llmdtos.Response{Model: c.model, Text: text, Usage: llmdtos.Usage{
 		InputTokens: response.Usage.InputTokens, OutputTokens: response.Usage.OutputTokens,
 		CachedInputTokens: response.Usage.InputDetails.CachedTokens,
 	}}, nil

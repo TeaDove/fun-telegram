@@ -32,8 +32,13 @@ func (r *Presentation) aiCommand(c *Context) error {
 		return err
 	}
 
-	footer := fmt.Sprintf("in %.1fm, %s tokens, %.4f$",
-		time.Since(c.StartedAt).Minutes(), formatHistoryCount(int(result.Usage.TotalTokens())), result.CostUSD)
+	cost := "cost unavailable"
+	if result.CostUSD != nil {
+		cost = fmt.Sprintf("%.4f$", *result.CostUSD)
+	}
+
+	footer := fmt.Sprintf("in %.1fm, %s tokens, %s\nModel: %s",
+		time.Since(c.StartedAt).Minutes(), formatHistoryCount(int(result.Usage.TotalTokens())), cost, result.Model)
 
 	parts := splitAIAnswer(result.Text)
 	for index, part := range parts {
