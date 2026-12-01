@@ -2,10 +2,10 @@ package telegramapi
 
 import (
 	"bytes"
-	"compress/gzip"
 	"context"
 	"encoding/json"
 	"io"
+	"strings"
 	"testing"
 	"time"
 
@@ -151,7 +151,7 @@ func testDumpHistoryCommand(t *testing.T, command string, saved bool) {
 		require.Equal(t, "Тестовый чат, msgs=2, range=0s\n\nTotal, msgs=2, range=0s", request.Message)
 		require.IsType(t, &tg.InputMediaUploadedDocument{}, request.Media)
 		document := request.Media.(*tg.InputMediaUploadedDocument)
-		require.Equal(t, "application/gzip", document.MimeType)
+		require.Equal(t, "application/zip", document.MimeType)
 		require.Contains(t, document.Attributes, &tg.DocumentAttributeFilename{FileName: historyDumpFilename})
 	}).ThenResult(&tg.Updates{})
 
@@ -176,11 +176,10 @@ func testDumpHistoryCommand(t *testing.T, command string, saved bool) {
 func requireHistoryArchive(t *testing.T, archive []byte, date time.Time, messageID int) {
 	t.Helper()
 
-	reader, err := gzip.NewReader(bytes.NewReader(archive))
+	history, err := readHistoryZIP(archive)
 	require.NoError(t, err)
-	t.Cleanup(func() { require.NoError(t, reader.Close()) })
 
-	decoder := json.NewDecoder(reader)
+	decoder := json.NewDecoder(strings.NewReader(history))
 
 	var header tgdtos.Record[tgdtos.Chat]
 	require.NoError(t, decoder.Decode(&header))

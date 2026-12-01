@@ -40,9 +40,11 @@ func (r *Presentation) route(ctx *ext.Context, update *ext.Update) error {
 		Logger().
 		WithContext(ctx.Context)
 
-	c := getOpt(text, route.flags...)
+	var c Context
 	if route.rawText {
-		c = Context{Text: strings.TrimSpace(strings.TrimPrefix(text, firstWord))}
+		c.Text = strings.TrimSpace(strings.TrimPrefix(text, firstWord))
+	} else {
+		c = getOpt(text, route.flags...)
 	}
 
 	c.extCtx = ctx

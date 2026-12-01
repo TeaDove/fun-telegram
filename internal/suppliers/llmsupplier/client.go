@@ -14,9 +14,6 @@ import (
 	"github.com/cockroachdb/errors"
 )
 
-const typeKey = "type"
-const functionType = "function"
-
 type Config struct {
 	Temperature     *float64      `env:"TEMPERATURE"`
 	BaseURL         string        `env:"BASE_URL"          envDefault:"https://api.openai.com/v1"`

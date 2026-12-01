@@ -1,12 +1,12 @@
 package telegramapi
 
 import (
-	"context"
 	"fmt"
 	"strings"
 	"time"
 	"unicode/utf16"
 
+	"github.com/TeaDove/fun-telegram/internal/services/aiservice"
 	"github.com/celestix/gotgproto/ext"
 	"github.com/cockroachdb/errors"
 )
@@ -20,17 +20,14 @@ func (r *Presentation) aiCommand(c *Context) error {
 		return errors.New("specify a prompt after !ai")
 	}
 
-	chat, err := r.resolveHistoryChat(c)
+	history, err := r.aiAttachedHistory(c)
 	if err != nil {
 		return err
 	}
 
-	data := r.aiContext(c, chat)
+	sender := aiservice.Sender{Name: userDisplayName(c.extCtx.Self), Username: c.extCtx.Self.Username}
 
-	result, err := r.aiService.Run(c.extCtx, c.Text, data, aiTools(),
-		func(ctx context.Context, name, arguments string) (string, error) {
-			return r.executeAITool(ctx, c, chat, name, arguments)
-		})
+	result, err := r.aiService.Run(c.extCtx, c.Text, sender, history)
 	if err != nil {
 		return err
 	}

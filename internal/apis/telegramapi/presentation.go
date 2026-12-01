@@ -136,7 +136,7 @@ func MustNewTelegramPresentation(
 	)
 
 	presentation.router = map[string]messageProcessor{
-		"ai": {executor: presentation.aiCommand, description: "ask AI with chat context and read-only tools",
+		"ai": {executor: presentation.aiCommand, description: "ask AI with optional attached chat history",
 			rawText: true, example: "summarize the recent discussion"},
 		"help": {
 			executor:    presentation.helpCommandHandler,

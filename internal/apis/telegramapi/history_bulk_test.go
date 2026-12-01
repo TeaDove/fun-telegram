@@ -2,9 +2,9 @@ package telegramapi
 
 import (
 	"bytes"
-	"compress/gzip"
 	"encoding/json"
 	"io"
+	"strings"
 	"testing"
 	"time"
 
@@ -109,11 +109,10 @@ func TestDumpMultipleChats(t *testing.T) {
 func assertBulkArchive(t *testing.T, archive []byte) {
 	t.Helper()
 
-	reader, err := gzip.NewReader(bytes.NewReader(archive))
+	history, err := readHistoryZIP(archive)
 	require.NoError(t, err)
-	t.Cleanup(func() { require.NoError(t, reader.Close()) })
 
-	decoder := json.NewDecoder(reader)
+	decoder := json.NewDecoder(strings.NewReader(history))
 	peers := make([]int64, 0, 2)
 
 	for range 2 {

@@ -4,10 +4,12 @@ Use `!ai <prompt>` or `/ai <prompt>` in the current chat or Saved Messages.
 The command preserves quotes, newlines, and flag-like words in the prompt.
 Only commands sent by the account owner are executed.
 
-The initial context includes the chat, topic, sender, command, reply, and available forward information.
-The model can read current-chat history, individual messages, and participants through read-only functions.
-History and participant pages contain at most 200 entries.
-The runner limits model rounds, tool calls, output tokens, and elapsed time.
+The only automatic Telegram context is the command sender's display name and username.
+Send a `.jsonl.zip` document with `!ai <prompt>` as its caption, or reply with the command to a document
+in the same chat, including a forwarded one. The command attachment takes priority over a reply attachment.
+The archive must contain one regular UTF-8 `.jsonl` file. Limits are 8 MiB compressed and 16 MiB uncompressed.
+The model receives the full JSONL as text in a single request, subject to the provider's context limit.
+Use `!dump-history` to produce a compatible archive.
 
 Responses are quoted and followed by `in Xm, Y tokens, Z$`.
 Long answers are split across Telegram messages, with the usage footer on the final part.
@@ -40,7 +42,7 @@ Reasoning effort `default` omits the setting and lets the provider choose its be
 
 ## Usage and cost
 
-Usage includes every model turn, including requests made after tool results.
+Usage is reported for the single model request.
 Reported output tokens include the model's reasoning tokens when the provider includes them in output usage.
 The USD amount is an estimate based on provider usage and the configured prices per million tokens.
 
@@ -48,20 +50,3 @@ Default rates are GPT-6.2 Sol Standard rates: input 2, cached input 0.1, and out
 Above 272,000 input tokens per request, input and cached rates double and the output rate is multiplied by 1.5.
 For other providers, configure the rates and set `FUN_AI__LONG_CONTEXT_THRESHOLD=0` to disable this surcharge.
 Optional cache-write or provider-specific fees are not included.
-
-## Local workflow test
-
-Start an OpenAI-compatible model server, then supply its API base URL and model identifier:
-
-```sh
-LLM_TEST_BASE_URL="$FUN_LLM__BASE_URL" \
-LLM_TEST_MODEL="$FUN_LLM__MODEL" \
-LLM_TEST_TRANSCRIPT=/tmp/ai-workflow.md \
-go test ./internal/apis/telegramapi -run '^TestAICommandToolWorkflow$' -count=1 -v
-```
-
-This runs the real model through the production supplier, agent loop, Telegram command, and history tool.
-Telegram is simulated with a fictional chat.
-The model must request history and return the latest decision in the required JSON format.
-The Markdown transcript includes instructions, tools, context, model calls, history results, and Telegram output.
-Without the model environment variables, the same test uses an HTTP model fixture for the regular test suite.

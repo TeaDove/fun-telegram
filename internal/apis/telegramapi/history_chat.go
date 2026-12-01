@@ -14,7 +14,6 @@ import (
 )
 
 const historyNameFlag = "name"
-const telegramPeerIDKey = "peer_id"
 
 type historyChat struct {
 	peer       tg.InputPeerClass
