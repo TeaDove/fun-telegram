@@ -15,7 +15,7 @@ func main() {
 		panic(err)
 	}
 
-	combatContainer, err := container.NewContainer(ctx, settings.Telegram)
+	combatContainer, err := container.NewContainer(ctx, settings)
 	if err != nil {
 		panic(err)
 	}

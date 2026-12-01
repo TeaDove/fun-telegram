@@ -10,6 +10,7 @@ import (
 	"github.com/glebarez/sqlite"
 	"github.com/teadove/teasutils/utils/redactutils"
 
+	"github.com/TeaDove/fun-telegram/internal/services/aiservice"
 	"github.com/TeaDove/fun-telegram/internal/services/analyticsservice"
 	"github.com/TeaDove/fun-telegram/internal/utils"
 
@@ -35,6 +36,7 @@ type Presentation struct {
 	router map[string]messageProcessor
 
 	analiticsService *analyticsservice.Service
+	aiService        *aiservice.Service
 }
 
 func NewProtoClient(ctx context.Context, settings utils.TelegramSettings) (*gotgproto.Client, error) {
@@ -107,6 +109,7 @@ func NewProtoClient(ctx context.Context, settings utils.TelegramSettings) (*gotg
 func MustNewTelegramPresentation(
 	protoClient *gotgproto.Client,
 	analiticsService *analyticsservice.Service,
+	aiService *aiservice.Service,
 ) *Presentation {
 	api := protoClient.API()
 
@@ -114,6 +117,7 @@ func MustNewTelegramPresentation(
 		protoClient:      protoClient,
 		telegramAPI:      api,
 		analiticsService: analiticsService,
+		aiService:        aiService,
 	}
 
 	protoClient.Dispatcher.AddHandler(
@@ -132,6 +136,8 @@ func MustNewTelegramPresentation(
 	)
 
 	presentation.router = map[string]messageProcessor{
+		"ai": {executor: presentation.aiCommand, description: "ask AI with chat context and read-only tools",
+			rawText: true, example: "summarize the recent discussion"},
 		"help": {
 			executor:    presentation.helpCommandHandler,
 			description: "get this message",

@@ -37,7 +37,7 @@ func historyMediaDetails(media tg.MessageMediaClass) map[string]any {
 			"currency":     media.Currency,
 			"total_amount": media.TotalAmount, "receipt_msg_id": media.ReceiptMsgID}
 	case *tg.MessageMediaStory:
-		return map[string]any{"peer_id": strconv.FormatInt(int64(telegramPeerID(media.Peer)), 10), "id": media.ID}
+		return map[string]any{telegramPeerIDKey: strconv.FormatInt(int64(telegramPeerID(media.Peer)), 10), "id": media.ID}
 	case *tg.MessageMediaGiveaway:
 		return map[string]any{"channels": media.Channels, "countries": media.CountriesISO2, "quantity": media.Quantity,
 			"months": media.Months, historyMediaStarsKey: media.Stars,

@@ -16,6 +16,7 @@ type messageProcessor struct {
 	description string
 	flags       []optFlag
 	example     string
+	rawText     bool
 }
 
 func (r *Presentation) route(ctx *ext.Context, update *ext.Update) error {
@@ -24,7 +25,7 @@ func (r *Presentation) route(ctx *ext.Context, update *ext.Update) error {
 		return nil
 	}
 
-	firstWord, _, _ := strings.Cut(text, " ")
+	firstWord := strings.Fields(text)[0]
 	command := firstWord[1:]
 
 	route, ok := r.router[command]
@@ -40,6 +41,10 @@ func (r *Presentation) route(ctx *ext.Context, update *ext.Update) error {
 		WithContext(ctx.Context)
 
 	c := getOpt(text, route.flags...)
+	if route.rawText {
+		c = Context{Text: strings.TrimSpace(strings.TrimPrefix(text, firstWord))}
+	}
+
 	c.extCtx = ctx
 	c.update = update
 	c.presentation = r

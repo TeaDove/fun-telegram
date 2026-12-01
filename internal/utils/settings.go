@@ -3,6 +3,9 @@ package utils
 import (
 	"time"
 
+	"github.com/TeaDove/fun-telegram/internal/services/aiservice"
+	"github.com/TeaDove/fun-telegram/internal/suppliers/llmsupplier"
+
 	"github.com/teadove/teasutils/serviceutils/settingsutils"
 )
 
@@ -17,7 +20,9 @@ type TelegramSettings struct {
 }
 
 type Settings struct {
-	Telegram TelegramSettings `envPrefix:"TELEGRAM__"`
+	Telegram TelegramSettings   `envPrefix:"TELEGRAM__"`
+	LLM      llmsupplier.Config `envPrefix:"LLM__"`
+	AI       aiservice.Config   `envPrefix:"AI__"`
 }
 
 func LoadSettings() (Settings, error) {
