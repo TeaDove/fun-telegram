@@ -12,4 +12,4 @@ A Go Telegram user-account client with QR login.
 
 - `!stats` builds statistics for selected chats.
 - `!dump-history` exports ZIP-compressed JSONL with chat, topic, author, message, and attachment metadata.
-- `!ai <prompt>` answers using the sender name and optional attached history, as described in [AI.md](AI.md).
+- `!ai <prompt>` answers using the sender name and optional attached history.
